@@ -4,7 +4,7 @@
  */
 
 import { gql } from '@apollo/client/core';
-import { TextSearchOptions, TextSearchQuery, TextSearchResults } from '../types';
+import type { TextSearchOptions, TextSearchQuery, TextSearchResults } from '../types';
 import { escapeRegexp, sourcegraphClient, combineGlobsToRegExp, buildRepoPattern } from './common';
 
 // build text search query for sourcegraph graphql request
@@ -42,7 +42,7 @@ export const buildTextSearchQueryString = (
 	} else if (query.isRegExp && !query.isWordMatch) {
 		patternString = `/${patternString}/`;
 	} else if (query.isRegExp && query.isWordMatch) {
-		return `/\b${patternString}\b/`;
+		patternString = `/\\b(?:${patternString})\\b/`;
 	}
 
 	return [repoRefString, optionsString, patternString, countString].filter(Boolean).join(' ');
