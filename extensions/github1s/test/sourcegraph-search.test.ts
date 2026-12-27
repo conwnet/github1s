@@ -11,7 +11,8 @@ const hooks = registerHooks({
 		return nextResolve(specifier, context);
 	},
 });
-const { buildTextSearchQueryString } = await import('../src/adapters/sourcegraph/search.ts');
+const { buildTextSearchQueryString, getTextSearchResults } = await import('../src/adapters/sourcegraph/search.ts');
+const { sourcegraphClient } = await import('../src/adapters/sourcegraph/common.ts');
 hooks.deregister();
 
 for (const { isRegExp, isWordMatch, expected } of [
@@ -32,3 +33,22 @@ for (const { isRegExp, isWordMatch, expected } of [
 		assert.equal(query, `${filters} ${expected} count:25`);
 	});
 }
+
+test('Sourcegraph search returns the requested page of file matches', async () => {
+	const files = Array.from({ length: 4 }, (_, index) => ({
+		file: { path: `file-${index}.ts` },
+		lineMatches: [{ preview: 'match', lineNumber: 0, offsetAndLengths: [[0, 5]] }],
+	}));
+	sourcegraphClient.query = async () => ({ data: { search: { results: { results: files } } } }) as any;
+
+	const { results } = await getTextSearchResults(
+		'github.com/conwnet/github1s',
+		'master',
+		{ pattern: 'match' },
+		{ page: 2, pageSize: 2 },
+	);
+	assert.deepEqual(
+		results.map(({ path }) => path),
+		['file-2.ts', 'file-3.ts'],
+	);
+});
