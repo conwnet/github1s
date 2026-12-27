@@ -45,7 +45,7 @@ const parseBlobUrl = async (path: string): Promise<RouterState> => {
 
 	// get selected line number range from path which looks like:
 	// `/conwnet/github1s/blob/master/package.json#L10-L20`
-	const matches = routerHash.match(/^#L(\d+)(?:-L(\d+))?/);
+	const matches = routerHash.match(/^#L(\d+)(?:C\d+)?(?:-L(\d+))?/);
 	const [_, startLineNumber = '0', endLineNumber] = matches ? matches : [];
 
 	return {
