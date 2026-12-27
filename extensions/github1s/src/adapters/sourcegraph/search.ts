@@ -93,7 +93,7 @@ const formatTextSearchResults = (searchResults, offset: number, limit: number) =
 		searchResults?.timedout?.length ||
 		searchResults?.indexUnavailable
 	);
-	const results = (searchResults?.results || []).slice(offset, limit).flatMap((fileMatch) => {
+	const results = (searchResults?.results || []).slice(offset, offset + limit).flatMap((fileMatch) => {
 		const path = fileMatch?.file?.path;
 
 		return (fileMatch?.lineMatches || []).map((lineMatch) => {
