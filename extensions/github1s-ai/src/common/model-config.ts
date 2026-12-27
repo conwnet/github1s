@@ -95,7 +95,7 @@ export const isModelConfig = (value: unknown): value is ModelConfig => {
 const isNonEmptyString = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 
 const isValidBaseURL = (value: unknown): value is string => {
-	if (!isNonEmptyString(value)) return false;
+	if (!isNonEmptyString(value) || /[?#]/.test(value)) return false;
 	let parsed: URL;
 
 	try {

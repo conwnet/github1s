@@ -38,6 +38,8 @@ test('model configs reject incompatible protocols and invalid endpoints', () => 
 		'https://user:password@example.com/v1',
 		'https://example.com/v1?apiKey=secret',
 		'https://example.com/v1#fragment',
+		'https://example.com/v1?',
+		'https://example.com/v1#',
 	]) {
 		assert.equal(isModelConfigInput({ ...model, baseURL }), false, baseURL);
 	}
