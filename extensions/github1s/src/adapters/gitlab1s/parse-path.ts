@@ -76,23 +76,22 @@ const parseCommitUrl = async (path: string): Promise<RouterState> => {
 };
 
 const parseMergeRequestsUrl = async (path: string): Promise<RouterState> => {
-	const [owner, repo] = parsePath(path).pathname!.split('/').filter(Boolean);
+	const pathParts = parsePath(path).pathname!.split('/').filter(Boolean);
+	const dashIndex = pathParts.indexOf('-');
+	const repo = (dashIndex < 0 ? pathParts : pathParts.slice(0, dashIndex)).join('/');
 
-	return {
-		repo: `${owner}/${repo}`,
-		ref: await getDefaultBranch(`${owner}/${repo}`),
-		pageType: PageType.CodeReviewList,
-	};
+	return { repo, ref: await getDefaultBranch(repo), pageType: PageType.CodeReviewList };
 };
 
 const parseMergeRequestUrl = async (path: string): Promise<RouterState> => {
 	const pathParts = parsePath(path).pathname!.split('/').filter(Boolean);
-	const [owner, repo, , _pageType, codeReviewId] = pathParts;
-	const repoFullName = `${owner}/${repo}`;
-	const codeReview = await GitLab1sDataSource.getInstance().provideCodeReview(repoFullName, codeReviewId);
+	const dashIndex = pathParts.indexOf('-');
+	const repo = pathParts.slice(0, dashIndex).join('/');
+	const codeReviewId = pathParts[dashIndex + 2];
+	const codeReview = await GitLab1sDataSource.getInstance().provideCodeReview(repo, codeReviewId);
 
 	return {
-		repo: `${owner}/${repo}`,
+		repo,
 		pageType: PageType.CodeReview,
 		ref: codeReview.targetSha,
 		codeReviewId,
