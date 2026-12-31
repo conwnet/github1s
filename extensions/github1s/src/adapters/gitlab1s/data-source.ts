@@ -59,7 +59,8 @@ const resolveComputeAge = (timestamps: number[], ageLimit = 10) => {
 	const step = (maxTimestamp - minTimestamp) / ageLimit;
 	return (timestamp: number) => {
 		const age = Math.floor((timestamp - minTimestamp) / (step || 1));
-		return (((Math.max(age, ageLimit - 1) % ageLimit) + ageLimit) % ageLimit) + 1;
+		// from 1 (newest) to `ageLimit` (oldest), same as the GitHub API
+		return ageLimit - Math.min(age, ageLimit - 1);
 	};
 };
 
@@ -402,7 +403,7 @@ export class GitLab1sDataSource extends DataSource {
 		const computeAge = resolveComputeAge(timestamps);
 		return (data || []).map(({ commit, lines }) => {
 			const startingLine = startLine;
-			const endingLine = startingLine + lines.length;
+			const endingLine = startingLine + lines.length - 1;
 			startLine = endingLine + 1;
 			return {
 				age: computeAge(+new Date(commit?.authored_date) || 0),
