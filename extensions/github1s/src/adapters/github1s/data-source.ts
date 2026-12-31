@@ -151,6 +151,12 @@ export class GitHub1sDataSource extends DataSource {
 		const { owner, repo } = parseRepoFullName(repoFullName);
 		const requestParams = { owner, repo, ref, path: trimStart(path, '/') };
 		const { data } = await fetcher.request('GET /repos/{owner}/{repo}/contents/{path}', requestParams);
+		if ((data as any).encoding === 'none') {
+			// the contents API leaves out the content of files larger than 1 MB, the blobs API returns it
+			const blobParams = { owner, repo, file_sha: (data as any).sha };
+			const { data: blob } = await fetcher.request('GET /repos/{owner}/{repo}/git/blobs/{file_sha}', blobParams);
+			return { content: toUint8Array(blob.content) };
+		}
 		return { content: toUint8Array((data as any).content) };
 	}
 
