@@ -40,13 +40,13 @@ const FileTypeMap = {
 	commit: FileType.Submodule,
 };
 
-const getMergeRequestState = (mergeRequest: { state: string; merged_at: string | null }): CodeReviewState => {
+const getMergeRequestState = (mergeRequest: { state: string }): CodeReviewState => {
 	// current merge request is open
 	if (mergeRequest.state === 'opened') {
 		return CodeReviewState.Open;
 	}
 	// current merge request is merged
-	if (mergeRequest.state === 'closed' && mergeRequest.merged_at) {
+	if (mergeRequest.state === 'merged') {
 		return CodeReviewState.Merged;
 	}
 	// current merge is closed
